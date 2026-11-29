@@ -108,7 +108,7 @@ const LocalePage = () => {
           : `${sectionTitle} | ${topFitSiteConfig.brandName}`;
     const description = offer?.summary ?? (typeof descriptionSource === "string" ? descriptionSource : descriptionSource.intro || content.hero.lead);
 
-    document.title = title;
+    document.title = section === "preview" ? `Preview: lezing bij het ministerie van VWS | ${topFitSiteConfig.brandName}` : title;
 
     const setMeta = (selector: string, value: string) => {
       const element = document.head.querySelector<HTMLMetaElement>(selector);
