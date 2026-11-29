@@ -123,7 +123,7 @@ const LocalePage = () => {
     setMeta('meta[name="twitter:title"]', title);
     setMeta('meta[name="twitter:description"]', description);
     const robots = document.head.querySelector<HTMLMetaElement>('meta[name="robots"]');
-    if (robots) robots.setAttribute("content", section === "stripe-test-1-eur" ? "noindex,nofollow,noarchive" : "index,follow");
+    if (robots) robots.setAttribute("content", section === "stripe-test-1-eur" || section === "preview" ? "noindex,nofollow,noarchive" : "index,follow");
   }, [content, locale, section, slug]);
 
   useEffect(() => {

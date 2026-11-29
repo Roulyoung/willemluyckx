@@ -114,7 +114,7 @@ const pageHighlights = {
     },
     looptechniek: {
       title: "Looptechniek",
-      intro: "Een efficiÃ«nte loophouding helpt je sneller, lichter en blessurevrijer te lopen.",
+      intro: "Een efficiënte loophouding helpt je sneller, lichter en blessurevrijer te lopen.",
       bullets: ["Video analyse", "Persoonlijke oefeningen", "Duidelijke verbeterpunten"],
     },
     "mukti-running": {

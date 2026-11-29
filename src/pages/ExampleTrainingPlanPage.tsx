@@ -1,4 +1,5 @@
 import { CalendarDays, CheckCircle2, Clock3, HeartPulse, Target, Zap } from "lucide-react";
+import { offerPath } from "@/lib/proposition";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -78,6 +79,12 @@ export const ExampleTrainingPlanPage = ({ locale }: { locale: Locale }) => {
           </p>
         </div>
 
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Button asChild variant="hero" size="lg">
+            <Link to={offerPath(locale, "schema")}>{isEn ? "Get your own plan for €19" : "Jouw eigen schema voor €19"}</Link>
+          </Button>
+        </div>
+
         <div className="mt-10 grid gap-4 md:grid-cols-4">
           {[
             ["Cliënt", "Willem Luijckx (voorbeeld)"],
@@ -145,9 +152,14 @@ export const ExampleTrainingPlanPage = ({ locale }: { locale: Locale }) => {
                 <p className="mt-2 max-w-2xl leading-7 text-slate-700">{isEn ? "Build speed without losing ease, technique or recovery." : "Snelheid opbouwen zonder souplesse, techniek of herstel uit het oog te verliezen."}</p>
               </div>
             </div>
-            <Button asChild variant="heroOutline" className="shrink-0">
-              <Link to={localizedPath(locale, "contact")}>{isEn ? "Ask about your plan" : "Bespreek jouw schema"}</Link>
-            </Button>
+            <div className="flex shrink-0 flex-wrap gap-3">
+              <Button asChild variant="hero">
+                <Link to={offerPath(locale, "schema")}>{isEn ? "Get your own plan for €19" : "Jouw eigen schema voor €19"}</Link>
+              </Button>
+              <Button asChild variant="heroOutline">
+                <Link to={localizedPath(locale, "contact")}>{isEn ? "Ask about your plan" : "Bespreek jouw schema"}</Link>
+              </Button>
+            </div>
           </CardContent>
         </Card>
       </section>

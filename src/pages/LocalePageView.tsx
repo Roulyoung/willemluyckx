@@ -1,4 +1,7 @@
 import { Link, Navigate, useLocation } from "react-router-dom";
+import { PreviewArticlePage } from "@/pages/PreviewArticlePage";
+import { BookPreviewSignup } from "@/components/BookPreviewSignup";
+import ExamplePlanTeaser from "@/components/ExamplePlanTeaser";
 import { BlogFeatureCard } from "@/components/BlogFeatureCard";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -40,6 +43,7 @@ export const LocalePageView = ({ locale, section, slug, content, loaded }: {
   if (section === "cookies") return locale === "he" ? <HebrewCookiePage /> : <CookiePage locale={locale} />;
   if (section === "overeenkomst-ontbinden" || section === "withdraw") return locale === "he" ? <HebrewWithdrawalPage /> : <WithdrawalPage locale={locale} />;
   if (section === "hardloopkalender" || section === "running-calendar") return <HardloopCalendarPage locale={locale} content={content} highlight={highlight} loaded={loaded} />;
+  if (section === "preview") return <PreviewArticlePage locale={locale} slug={slug} />;
   if (section === "voorbeeldschema" || section === "example-plan") return <ExampleTrainingPlanPage locale={locale} />;
   if (section === "trainingskampen" || section === "training-camps") return <Navigate to={localizedPath(locale, "clinics")} replace />;
   if (section === "abonnementen" || section === "subscriptions" || section === "shop") {
@@ -47,7 +51,8 @@ export const LocalePageView = ({ locale, section, slug, content, loaded }: {
     return <Navigate to={`${offerPath(locale, slug ? oldSlugs[slug] : undefined)}${location.search}${location.hash}`} replace />;
   }
   if (section === "aanbod" || section === "offers") {
-    if (slug === "schema/afrekenen") return <OfferDetailPage locale={locale} slug="schema-checkout" />;
+    const checkoutMatch = slug?.match(/^([a-z-]+)\/afrekenen$/);
+    if (checkoutMatch) return <OfferDetailPage locale={locale} slug={`${checkoutMatch[1]}-checkout`} />;
     return slug ? <OfferDetailPage locale={locale} slug={slug} /> : <OffersPage locale={locale} />;
   }
   if (detailRoutes[section]) return <OfferDetailPage locale={locale} slug={detailRoutes[section]} />;
@@ -65,6 +70,7 @@ export const LocalePageView = ({ locale, section, slug, content, loaded }: {
         <p className="text-lg leading-8 text-slate-600">{t("Begin betaalbaar met een schema op maat. Persoonlijke begeleiding helpt je verder met vragen, techniek en trainingsopbouw. Clinics en lezingen brengen onze visie tot leven.", "Start with an affordable tailored plan. Personal guidance helps you with questions, technique and training progression. Clinics and talks bring our approach to life.", "התחילו בתוכנית מותאמת ונגישה. ליווי אישי מסייע בשאלות, בטכניקה ובבניית האימון. הסדנאות וההרצאות הופכות את הגישה שלנו למעשה.")}</p>
       </div>
       <OfferCards locale={locale} />
+      <ExamplePlanTeaser locale={locale} />
     </section>
     <section id="about" className="mx-auto grid max-w-7xl gap-8 px-5 py-12 md:px-8 lg:grid-cols-2">
       <img src={portraitImage} alt={t("Willem Luijckx, hardloopcoach", "Willem Luijckx, running coach", "וילם לויצקס, מאמן ריצה")} className="h-[32rem] w-full rounded-3xl object-cover object-center" />
@@ -77,6 +83,7 @@ export const LocalePageView = ({ locale, section, slug, content, loaded }: {
       </div>
     </section>
     <TestimonialsSection locale={locale} />
+    <BookPreviewSignup locale={locale} />
     <section id="blog-teaser" className="mx-auto max-w-7xl space-y-6 px-5 py-12 md:px-8">
       <h2 className="text-3xl font-black text-slate-950 md:text-5xl">{t("Kennis voor beter trainen", "Knowledge for better training", "ידע לאימון טוב יותר")}</h2>
       <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">{content.blog.map(post => <BlogFeatureCard key={post.slug} locale={locale} post={post} imageHeightClassName="min-h-[16rem]" />)}</div>

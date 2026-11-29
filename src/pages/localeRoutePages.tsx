@@ -1,4 +1,5 @@
 import { offerPath } from "@/lib/proposition";
+import { BookPreviewSignup } from "@/components/BookPreviewSignup";
 import { CalendarDays, ChevronRight, Check, Clock3, ExternalLink, Globe2, MapPin, MessageCircle, Search, Users, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -8,7 +9,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import darkRunImage from "@/assets/topfit/photos/willem-dark.jpg";
 import portraitImage from "@/assets/topfit/photos/willem-portrait.jpg";
 import runningImage from "@/assets/topfit/photos/willem-running.jpg";
-import techniqueImage from "@/assets/technique-running.jpg";
+import techniqueImage from "@/assets/technique-runner-side.jpg";
 import muktiLogo from "@/assets/topfit/photos/mukti-logo-transparent.png";
 import { type Locale } from "@/lib/i18n";
 import { localizedPath } from "@/lib/localeRoutes";
@@ -236,6 +237,7 @@ export const BlogIndexPage = ({
           </CardContent>
         </Card>
       </section>
+      <BookPreviewSignup locale={locale} />
     </>
   );
 };
@@ -622,18 +624,18 @@ export const TechniquePage = ({
   const process =
     locale === "he"
       ? [
-          { step: "שלחו סרטון קצר", detail: "צלמו כמה דקות של ריצה מהצד ומאחור." },
+          { step: "שלחו שני סרטונים קצרים", detail: "צלמו דקה של ריצה מלפנים ודקה מהצד." },
           { step: "קבלו את הניתוח", detail: "תקבלו משוב על היציבה, תדירות הצעדים, נחיתת כף הרגל והקצב." },
           { step: "יישמו את התרגילים", detail: "תקבלו תרגילים ממוקדים ונקודות לשיפור באימונים." },
         ]
       : locale === "en"
       ? [
-          { step: "Send a short video", detail: "Record a few minutes of running from the side and back." },
+          { step: "Send two short videos", detail: "Record 1 minute of running from the front and 1 minute from the side." },
           { step: "Receive the analysis", detail: "You get feedback on posture, cadence, foot strike and rhythm." },
           { step: "Apply the drills", detail: "You get targeted exercises and points to improve in training." },
         ]
       : [
-          { step: "Stuur een korte video", detail: "Film een paar minuten hardlopen van opzij en van achter." },
+          { step: "Stuur twee korte video’s", detail: "Film 1 minuut hardlopen van voren en 1 minuut van opzij." },
           { step: "Ontvang de analyse", detail: "Je krijgt feedback op houding, pasfrequentie, landing en ritme." },
           { step: "Voer de oefeningen uit", detail: "Je krijgt gerichte drills en duidelijke aandachtspunten mee." },
         ];
@@ -668,7 +670,7 @@ export const TechniquePage = ({
           </div>
           <div className="flex flex-wrap gap-3">
             <Button variant="hero" size="lg" asChild>
-              <Link to={`/${locale}/contact`}>{locale === "he" ? "בקשת ניתוח" : locale === "en" ? "Request analysis" : "Vraag analyse aan"}</Link>
+              <Link to={offerPath(locale, "loopanalyse")}>{locale === "he" ? "ניתוח וידאו ב־€100" : locale === "en" ? "Video analysis for €100" : "Loopanalyse op video · €100"}</Link>
             </Button>
             <Button variant="heroOutline" size="lg" asChild>
               <Link to={`/${locale}/online-coaching`}>{locale === "he" ? "שיחה על ליווי" : locale === "en" ? "Discuss coaching" : "Bespreek coaching"}</Link>
@@ -679,7 +681,7 @@ export const TechniquePage = ({
         <Card className="overflow-hidden border-slate-200 bg-white shadow-2xl shadow-blue-950/10">
           <CardContent className="p-0">
             <div className="relative min-h-[24rem]">
-              <img src={techniqueImage} alt={locale === "he" ? "ניתוח טכניקת ריצה" : "Running technique analysis"} className="h-full w-full object-cover" />
+              <img src={techniqueImage} alt={locale === "he" ? "רצה במבט מהצד: טכניקת ריצה" : locale === "en" ? "Runner seen from the side, showing running technique" : "Hardloopster van opzij: looptechniek in beeld"} className="absolute inset-0 h-full w-full object-cover object-[42%_center]" />
               <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.03)_0%,rgba(8,26,58,0.42)_100%)]" />
               <div className="absolute bottom-5 left-5 right-5 rounded-[1.75rem] border border-white/20 bg-slate-950/70 p-5 text-white backdrop-blur">
                 <div className="text-xs uppercase tracking-[0.35em] text-blue-300">{locale === "he" ? "הטכניקה תחילה" : locale === "en" ? "Technique first" : "Techniek eerst"}</div>

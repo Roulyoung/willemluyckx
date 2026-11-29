@@ -1,4 +1,5 @@
-﻿import { ChevronRight, MessageCircle, Users } from "lucide-react";
+﻿import { Check, ChevronRight, MessageCircle, Users } from "lucide-react";
+import { BookPreviewSignup } from "@/components/BookPreviewSignup";
 import { Link } from "react-router-dom";
 import { ExternalLink, FileText, PlayCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -139,23 +140,19 @@ export const AboutWillemPage = ({
           },
         ];
 
-  const profilePoints =
+  const keyFacts =
     locale === "en"
       ? [
-          "Head coach of Israel’s middle- and long-distance selection for many years",
-          "Head coach of the Israeli Paralympic athletics team",
-          "Ten years coaching middle- and long-distance runners at A.V. Castricum and DEM in the Netherlands",
-          "Head coach athletics at Special Olympics Israel",
-          "20+ years teaching training theory at Wingate Institute",
-          "Author of Fitness voor Voetbal and TopFit Hardloopboek",
+          { value: "40+", label: "years in sport, coaching and education" },
+          { value: "20+", label: "years teaching training theory at the Wingate Institute" },
+          { value: "1993", label: "Israeli 800 metre champion" },
+          { value: "2", label: "books: Fitness voor Voetbal and the TopFit running book" },
         ]
       : [
-          "Jarenlang hoofdtrainer van de midden- en langeafstandselectie van Israël",
-          "Hoofdtrainer van de Israelische Paralympische atletiekploeg",
-          "Tien jaar trainer voor de midden- en lange afstand bij A.V. Castricum en DEM",
-          "Hoofdtrainer atletiek bij Special Olympics Israel",
-          "Meer dan 20 jaar docent trainingsleer aan het Wingate Institute",
-          "Auteur van Fitness voor Voetbal en TopFit Hardloopboek",
+          { value: "40+", label: "jaar in sport, coaching en onderwijs" },
+          { value: "20+", label: "jaar docent trainingsleer aan het Wingate Institute" },
+          { value: "1993", label: "Israëlisch kampioen 800 meter" },
+          { value: "2", label: "boeken: Fitness voor Voetbal en het TopFit Hardloopboek" },
         ];
 
   const focusCards =
@@ -169,19 +166,6 @@ export const AboutWillemPage = ({
           { label: "Profiel", value: "40+ jaar in sport, coaching en onderwijs" },
           { label: "Werkgebied", value: "Nederland en Israel" },
           { label: "Specialisaties", value: "Langeafstandslopen, techniek en conditie" },
-        ];
-
-  const storyHighlights =
-    locale === "en"
-      ? [
-          { title: "Sport & coaching", text: "Head coach roles, conditioning work and direct athlete guidance in multiple performance settings." },
-          { title: "Coach education", text: "Programs, training theory and practical education for coaches who want more depth." },
-          { title: "Teaching & writing", text: "Books, articles and classroom experience that translate practice into understandable coaching." },
-        ]
-      : [
-          { title: "Sport & coaching", text: "Hoofdtrainerschap, conditiewerk en directe begeleiding van atleten in meerdere prestatieomgevingen." },
-          { title: "Opleiden", text: "Opleidingen, trainingsleer en praktijkonderwijs voor trainers die meer diepgang willen." },
-          { title: "Onderwijs & auteur", text: "Boeken, artikelen en leservaring die praktijk vertalen naar begrijpelijke coaching." },
         ];
 
   const experienceBullets =
@@ -346,26 +330,25 @@ export const AboutWillemPage = ({
               </div>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-3">
+            <dl className="grid gap-3 sm:grid-cols-3">
               {focusCards.map((card) => (
-                <Card key={card.label} className="min-w-0 border-slate-200 bg-white shadow-sm">
-                  <CardContent className="min-w-0 space-y-2 p-5">
-                    <div className="text-[10px] font-semibold uppercase tracking-[0.35em] text-slate-500">{card.label}</div>
-                    <div className="break-words text-base font-black uppercase tracking-[0.03em] text-slate-950 [overflow-wrap:anywhere] xl:text-lg">{card.value}</div>
-                  </CardContent>
-                </Card>
+                <div key={card.label} className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                  <dt className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">{card.label}</dt>
+                  <dd className="mt-2 text-base font-bold leading-6 text-slate-950">{card.value}</dd>
+                </div>
               ))}
-            </div>
+            </dl>
 
             <div className="rounded-[2rem] border border-slate-200 bg-white p-5 shadow-sm md:p-6">
-              <div className="grid gap-3 sm:grid-cols-2">
-                {profilePoints.map((point) => (
-                  <div key={point} className="rounded-2xl bg-slate-50 px-4 py-4 text-sm font-semibold uppercase tracking-[0.25em] text-blue-700">
-                    {point}
+              <dl className="grid grid-cols-2 gap-x-6 gap-y-6">
+                {keyFacts.map((fact) => (
+                  <div key={fact.value} className="min-w-0 border-l-2 border-blue-600 pl-4">
+                    <dt className="text-3xl font-black leading-none text-slate-950">{fact.value}</dt>
+                    <dd className="mt-2 text-sm leading-6 text-slate-600">{fact.label}</dd>
                   </div>
                 ))}
-              </div>
-              <div className="mt-5 flex flex-wrap gap-3">
+              </dl>
+              <div className="mt-6 flex flex-wrap gap-3">
                 <Button variant="hero" size="lg" asChild>
                   <Link to={`/${locale}/contact`}>{locale === "en" ? "Get in touch" : "Neem contact op"}</Link>
                 </Button>
@@ -394,17 +377,6 @@ export const AboutWillemPage = ({
                     <p className="mt-3 text-sm leading-7 text-slate-200">{photoCaption}</p>
                   </div>
                 </div>
-              </CardContent>
-            </Card>
-
-            <Card className="border-slate-200 bg-white shadow-sm">
-              <CardContent className="grid gap-3 p-5 sm:grid-cols-3">
-                {storyHighlights.map((item) => (
-                  <div key={item.title} className="rounded-2xl bg-slate-50 p-4">
-                    <div className="text-[10px] font-semibold uppercase tracking-[0.35em] text-blue-700">{item.title}</div>
-                    <p className="mt-2 text-sm leading-7 text-slate-600">{item.text}</p>
-                  </div>
-                ))}
               </CardContent>
             </Card>
 
@@ -490,13 +462,14 @@ export const AboutWillemPage = ({
                   : "Deze rollen en prestaties laten zien in hoeveel verschillende omgevingen Willem coachte: topsport, voetbal, para-atletiek en langeafstandslopen."}
               </p>
             </div>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <ul className="grid gap-x-8 sm:grid-cols-2">
               {experienceBullets.map((bullet) => (
-                <div key={bullet} className="rounded-3xl border border-white/10 bg-white/10 p-5 text-sm leading-7 text-slate-200 backdrop-blur-sm transition hover:bg-white/15">
-                  {bullet}
-                </div>
+                <li key={bullet} className="flex gap-3 border-b border-white/10 py-4 text-[15px] leading-7 text-slate-200">
+                  <Check className="mt-1 h-5 w-5 shrink-0 text-blue-300" aria-hidden="true" />
+                  <span>{bullet}</span>
+                </li>
               ))}
-            </div>
+            </ul>
           </CardContent>
         </Card>
       </section>
@@ -504,24 +477,27 @@ export const AboutWillemPage = ({
       <section id="about-education" className={`mx-auto max-w-7xl px-5 py-8 md:px-8 ${fadeClass(loaded)}`}>
         <div className="grid gap-4 lg:grid-cols-2">
           {educationCards.map((card) => (
-            <Card key={card.title} className="border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-950/10">
+            <Card key={card.title} className="border-slate-200 bg-white shadow-sm">
               <CardContent className="space-y-5 p-6 md:p-8">
                 <div className="space-y-3">
                   <div className="text-xs font-semibold uppercase tracking-[0.35em] text-blue-700">{card.eyebrow}</div>
                   <h2 className="text-3xl font-black uppercase tracking-[0.04em] text-slate-950">{card.title}</h2>
                 </div>
-                <div className="space-y-3">
+                <ul className="divide-y divide-slate-100">
                   {card.bullets.map((bullet) => (
-                    <div key={bullet} className="rounded-3xl border border-slate-100 bg-slate-50/80 p-5 text-sm leading-7 text-slate-600 transition hover:border-blue-100 hover:bg-blue-50/60">
-                      {bullet}
-                    </div>
+                    <li key={bullet} className="flex gap-3 py-3.5 text-[15px] leading-7 text-slate-700">
+                      <Check className="mt-1 h-5 w-5 shrink-0 text-blue-600" aria-hidden="true" />
+                      <span>{bullet}</span>
+                    </li>
                   ))}
-                </div>
+                </ul>
               </CardContent>
             </Card>
           ))}
         </div>
       </section>
+
+      <BookPreviewSignup locale={locale} className="py-8" />
 
       <section id="about-focus" className={`mx-auto max-w-7xl px-5 py-8 md:px-8 ${fadeClass(loaded)}`}>
         <div className="mb-5 max-w-3xl space-y-3">
@@ -537,16 +513,13 @@ export const AboutWillemPage = ({
               : "Van trainingsleer tot herstel: de expertise blijft breed, zodat de coaching juist specifiek kan zijn."}
           </p>
         </div>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6">
+        <ul className="flex flex-wrap gap-3">
           {expertiseTags.map((bullet) => (
-            <Card key={bullet} className="border-slate-200 bg-white/85 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-lg">
-              <CardContent className="flex min-h-28 flex-col justify-between gap-3 p-4">
-                <div className="h-1 w-8 rounded-full bg-blue-600" />
-                <p className="text-sm font-semibold leading-6 text-slate-700">{bullet}</p>
-              </CardContent>
-            </Card>
+            <li key={bullet} className="rounded-full border border-slate-200 bg-white px-5 py-2.5 text-[15px] font-semibold text-slate-800 shadow-sm">
+              {bullet}
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
 
       <section id="about-vision" className={`mx-auto max-w-7xl px-5 py-8 md:px-8 ${fadeClass(loaded)}`}>
@@ -623,11 +596,6 @@ export const AboutWillemPage = ({
                 </div>
                 <PlayCircle className="h-6 w-6 text-blue-600" />
               </div>
-              <nav aria-label={locale === "en" ? "On this page" : "Op deze pagina"} className="flex flex-wrap gap-2 border-t border-slate-100 pt-5 text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
-                <a className="rounded-full border border-slate-200 bg-white px-3 py-2 transition hover:border-blue-300 hover:text-blue-700" href="#about-experience">{locale === "en" ? "Experience" : "Ervaring"}</a>
-                <a className="rounded-full border border-slate-200 bg-white px-3 py-2 transition hover:border-blue-300 hover:text-blue-700" href="#about-education">{locale === "en" ? "Education" : "Opleiding"}</a>
-                <a className="rounded-full border border-slate-200 bg-white px-3 py-2 transition hover:border-blue-300 hover:text-blue-700" href="#about-media">Media</a>
-              </nav>
               <p className="text-sm leading-7 text-slate-600">{locale === "en" ? "Blind runner whom I trained and coached for the Paralympic Games in Beijing." : "Blinde hardloper die ik getraind en begeleid heb voor Para-Olympische spelen in Beijing."}</p>
               <div className="group relative overflow-hidden rounded-[1.75rem] border border-slate-200 bg-slate-950">
                 <a href={paralympicVideoHref} target="_blank" rel="noreferrer" aria-label={locale === "en" ? "Open the Beijing coaching video on YouTube" : "Open de Beijing-coachingsvideo op YouTube"}>

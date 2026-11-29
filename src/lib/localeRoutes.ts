@@ -13,6 +13,7 @@ const sectionAliases: Record<string, string> = {
   trainingkamp: "trainingskampen",
   "running-calendar": "hardloopkalender",
   "running-technique": "looptechniek",
+  "example-plan": "voorbeeldschema",
   coaching: "online-coaching",
 };
 
@@ -27,6 +28,7 @@ const sectionByLocale: Record<Locale, Record<string, string>> = {
     "fysieke-coaching": "fysieke-coaching",
     trainingsschemas: "trainingsschemas",
     looptechniek: "looptechniek",
+    voorbeeldschema: "voorbeeldschema",
     "mukti-running": "mukti-running",
     clinics: "clinics",
     trainingskampen: "trainingskampen",
@@ -45,6 +47,7 @@ const sectionByLocale: Record<Locale, Record<string, string>> = {
     "fysieke-coaching": "physical-coaching",
     trainingsschemas: "training-plans",
     looptechniek: "running-technique",
+    voorbeeldschema: "example-plan",
     "mukti-running": "mukti-running",
     clinics: "clinics",
     trainingskampen: "training-camps",
@@ -63,6 +66,7 @@ const sectionByLocale: Record<Locale, Record<string, string>> = {
     "fysieke-coaching": "physical-coaching",
     trainingsschemas: "training-plans",
     looptechniek: "running-technique",
+    voorbeeldschema: "example-plan",
     "mukti-running": "mukti-running",
     clinics: "clinics",
     trainingskampen: "training-camps",

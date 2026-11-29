@@ -46,6 +46,13 @@ const productConfig: Record<
     successPath: (locale) => `/${locale}/${locale === "nl" ? "aanbod" : "offers"}/schema/afrekenen?success=1`,
     cancelPath: (locale) => `/${locale}/${locale === "nl" ? "aanbod" : "offers"}/schema/afrekenen?canceled=1`,
   },
+  // Price comes from the active `loopanalyse` row in the ShopProducts sheet;
+  // STRIPE_PRICE_LOOPANALYSE is only an optional fallback.
+  loopanalyse: {
+    priceEnv: "STRIPE_PRICE_LOOPANALYSE",
+    successPath: (locale) => `/${locale}/${locale === "nl" ? "aanbod" : "offers"}/loopanalyse/afrekenen?success=1`,
+    cancelPath: (locale) => `/${locale}/${locale === "nl" ? "aanbod" : "offers"}/loopanalyse/afrekenen?canceled=1`,
+  },
   "stripe-test-1-eur": {
     priceEnv: "STRIPE_PRICE_TEST",
     successPath: (locale) => `/${locale}/stripe-test-1-eur?success=1`,

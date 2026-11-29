@@ -85,6 +85,7 @@ const formatAmount = (amountTotal?: number | null, currency?: string | null) => 
 const getProductLabel = (productSlug: string, locale: string) => {
   const labels: Record<string, { nl: string; en: string; he: string }> = {
     schema: { nl: "Persoonlijk hardloopschema (12 weken)", en: "Personal running plan (12 weeks)", he: "תוכנית ריצה אישית (12 שבועות)" },
+    loopanalyse: { nl: "Loopanalyse op video", en: "Video running analysis", he: "ניתוח ריצה בווידאו" },
     premium: { nl: "Premium abonnement", en: "Premium subscription", he: "מנוי פרימיום" },
     base: { nl: "Basis abonnement", en: "Base subscription", he: "מנוי בסיסי" },
     "clinic-ticket": { nl: "Clinic ticket", en: "Clinic ticket", he: "כרטיס לסדנה" },
@@ -174,7 +175,33 @@ export const onRequestPost: PagesFunction = async ({ request, env }) => {
   const amount = formatAmount(session.amount_total, session.currency);
   const siteUrl = String(env.SITE_URL ?? "https://topfitrunning.com").trim().replace(/\/$/, "");
   const intakeUrl = `${siteUrl}/intake?locale=${locale}&flow=checkout&product=${encodeURIComponent(productSlug)}`;
-  const bookUrl = `${siteUrl}/downloads/TopFit-Running-Boek.pdf`;
+  // Paid-session link: functions/downloads/[[path]].ts checks the session with Stripe before serving the book.
+  const bookUrl = `${siteUrl}/downloads/TopFit-Running-Boek.pdf${session.id ? `?session_id=${encodeURIComponent(session.id)}` : ""}`;
+  const isAnalysis = productSlug === "loopanalyse";
+  const videoMail = "info@topfitrunning.com";
+  const whatsappUrl = `${siteUrl}/wa`;
+  const nextStepHtml = isAnalysis
+    ? {
+        nl: `<p>De volgende stap: stuur je video’s naar Willem.</p><ul><li>Film 1 minuut recht van voren en 1 minuut van opzij, met je hele lichaam in beeld.</li><li>Loop op je gewone, rustige duurlooptempo op een vlakke ondergrond.</li></ul><p>Stuur ze via WhatsApp (<a href="${escapeHtml(whatsappUrl)}">${escapeHtml(whatsappUrl)}</a>) of mail ze naar <a href="mailto:${videoMail}">${videoMail}</a>. Grote bestanden kun je bijvoorbeeld via WeTransfer sturen. Vermeld de naam waarmee je hebt betaald.</p>`,
+        en: `<p>Next step: send your videos to Willem.</p><ul><li>Film 1 minute straight from the front and 1 minute from the side, with your whole body in view.</li><li>Run at your normal easy pace on a flat surface.</li></ul><p>Send them by WhatsApp (<a href="${escapeHtml(whatsappUrl)}">${escapeHtml(whatsappUrl)}</a>) or email them to <a href="mailto:${videoMail}">${videoMail}</a>. For large files, use a service such as WeTransfer. Mention the name you paid with.</p>`,
+        he: `<p>השלב הבא: שלחו את הסרטונים לווילם.</p><ul><li>צלמו דקה ישר מלפנים ודקה מהצד, כשכל הגוף בתמונה.</li><li>רוצו בקצב הרגיל והנינוח שלכם על משטח ישר.</li></ul><p>שלחו אותם בוואטסאפ (<a href="${escapeHtml(whatsappUrl)}">${escapeHtml(whatsappUrl)}</a>) או בדוא״ל אל <a href="mailto:${videoMail}">${videoMail}</a>. ציינו את השם שבו שילמתם.</p>`,
+      }
+    : {
+        nl: `<p>De volgende stap is je intake invullen:</p><p><a href="${escapeHtml(intakeUrl)}">${escapeHtml(intakeUrl)}</a></p><p>Daarmee kan Willem jouw doelen, achtergrond en belastbaarheid vertalen naar een passend traject.</p>`,
+        en: `<p>Your next step is to complete the intake:</p><p><a href="${escapeHtml(intakeUrl)}">${escapeHtml(intakeUrl)}</a></p><p>That helps Willem turn your goals, background and training load into the right path.</p>`,
+        he: `<p>השלב הבא הוא מילוי שאלון הקליטה:</p><p><a href="${escapeHtml(intakeUrl)}">${escapeHtml(intakeUrl)}</a></p><p>כך וילם יוכל להתאים את התוכנית למטרות, לרקע ולעומס האימונים שלכם.</p>`,
+      };
+  const nextStepText = isAnalysis
+    ? {
+        nl: `Volgende stap: stuur je video's naar Willem.\n- Film 1 minuut recht van voren en 1 minuut van opzij, met je hele lichaam in beeld.\n- Loop op je gewone, rustige duurlooptempo op een vlakke ondergrond.\nStuur ze via WhatsApp (${whatsappUrl}) of mail ze naar ${videoMail}. Vermeld de naam waarmee je hebt betaald.`,
+        en: `Next step: send your videos to Willem.\n- Film 1 minute straight from the front and 1 minute from the side, with your whole body in view.\n- Run at your normal easy pace on a flat surface.\nSend them by WhatsApp (${whatsappUrl}) or email them to ${videoMail}. Mention the name you paid with.`,
+        he: `השלב הבא: שלחו את הסרטונים לווילם.\n- צלמו דקה ישר מלפנים ודקה מהצד.\n- רוצו בקצב הרגיל והנינוח שלכם.\nשלחו בוואטסאפ (${whatsappUrl}) או בדוא״ל אל ${videoMail}.`,
+      }
+    : {
+        nl: `Volgende stap: vul je intake in:\n${intakeUrl}`,
+        en: `Next step: complete your intake:\n${intakeUrl}`,
+        he: `השלב הבא: מלאו את שאלון הקליטה:\n${intakeUrl}`,
+      };
   const internalRecipient = String(env.BREVO_TO_EMAIL ?? "info@topfitrunning.com").trim();
   const replyToEmail = String(env.BREVO_REPLY_TO_EMAIL ?? "info@topfitrunning.com").trim();
   const productLabel = getProductLabel(productSlug, locale);
@@ -223,12 +250,12 @@ export const onRequestPost: PagesFunction = async ({ request, env }) => {
             : locale === "he" ? `התשלום התקבל${productLabel ? ` - ${productLabel}` : ""}` : `Your payment has been received${productLabel ? ` - ${productLabel}` : ""}`,
         htmlContent:
           locale === "nl"
-            ? `<p>Hi ${escapeHtml(customerName || "daar")},</p><p>Je betaling voor <strong>${escapeHtml(productLabel)}</strong> is ontvangen.</p><p>De volgende stap is je intake invullen:</p><p><a href="${escapeHtml(intakeUrl)}">${escapeHtml(intakeUrl)}</a></p><p>Daarmee kan Willem jouw doelen, achtergrond en belastbaarheid vertalen naar een passend traject.</p><h3>Jouw TopFit Running Boek</h3><p>Als onderdeel van je aankoop kun je het boek van Willem hier downloaden:</p><p><a href="${escapeHtml(bookUrl)}">Download het TopFit Running Boek (pdf)</a></p><p>Bewaar deze e-mail, zodat je de downloadlink later terug kunt vinden.</p><p>Team TopFit Running</p>`
-            : locale === "he" ? `<div dir="rtl"><p>שלום ${escapeHtml(customerName || "")},</p><p>התשלום עבור <strong>${escapeHtml(productLabel)}</strong> התקבל.</p><p>השלב הבא הוא מילוי שאלון הקליטה:</p><p><a href="${escapeHtml(intakeUrl)}">${escapeHtml(intakeUrl)}</a></p><p>כך וילם יוכל להתאים את התוכנית למטרות, לרקע ולעומס האימונים שלכם.</p><h3>ספר TopFit Running שלכם</h3><p>הספר של וילם כלול ברכישה. אפשר להוריד אותו כאן:</p><p><a href="${escapeHtml(bookUrl)}">הורדת ספר TopFit Running (PDF)</a></p><p>שמרו את ההודעה כדי למצוא את הקישור בהמשך.</p><p>צוות TopFit Running</p></div>` : `<p>Hi ${escapeHtml(customerName || "there")},</p><p>Your payment for <strong>${escapeHtml(productLabel)}</strong> has been received.</p><p>Your next step is to complete the intake:</p><p><a href="${escapeHtml(intakeUrl)}">${escapeHtml(intakeUrl)}</a></p><p>That helps Willem turn your goals, background and training load into the right path.</p><h3>Your TopFit Running Book</h3><p>Your purchase includes Willem's book. Download it here:</p><p><a href="${escapeHtml(bookUrl)}">Download the TopFit Running Book (PDF)</a></p><p>Keep this email so you can find the download link later.</p><p>Team TopFit Running</p>`,
+            ? `<p>Hi ${escapeHtml(customerName || "daar")},</p><p>Je betaling voor <strong>${escapeHtml(productLabel)}</strong> is ontvangen.</p>${nextStepHtml.nl}<h3>Jouw TopFit Running Boek</h3><p>Als onderdeel van je aankoop kun je het boek van Willem hier downloaden:</p><p><a href="${escapeHtml(bookUrl)}">Download het TopFit Running Boek (pdf)</a></p><p>Bewaar deze e-mail, zodat je de downloadlink later terug kunt vinden.</p><p>Team TopFit Running</p>`
+            : locale === "he" ? `<div dir="rtl"><p>שלום ${escapeHtml(customerName || "")},</p><p>התשלום עבור <strong>${escapeHtml(productLabel)}</strong> התקבל.</p>${nextStepHtml.he}<h3>ספר TopFit Running שלכם</h3><p>הספר של וילם כלול ברכישה. אפשר להוריד אותו כאן:</p><p><a href="${escapeHtml(bookUrl)}">הורדת ספר TopFit Running (PDF)</a></p><p>שמרו את ההודעה כדי למצוא את הקישור בהמשך.</p><p>צוות TopFit Running</p></div>` : `<p>Hi ${escapeHtml(customerName || "there")},</p><p>Your payment for <strong>${escapeHtml(productLabel)}</strong> has been received.</p>${nextStepHtml.en}<h3>Your TopFit Running Book</h3><p>Your purchase includes Willem's book. Download it here:</p><p><a href="${escapeHtml(bookUrl)}">Download the TopFit Running Book (PDF)</a></p><p>Keep this email so you can find the download link later.</p><p>Team TopFit Running</p>`,
         textContent:
           locale === "nl"
-            ? `Hi ${customerName || "daar"},\n\nJe betaling voor ${productLabel} is ontvangen.\n\nVolgende stap: vul je intake in:\n${intakeUrl}\n\nJouw aankoop bevat ook het TopFit Running Boek van Willem. Download de pdf hier:\n${bookUrl}\n\nBewaar deze e-mail, zodat je de downloadlink later terug kunt vinden.\n\nTeam TopFit Running`
-            : locale === "he" ? `שלום ${customerName || ""},\n\nהתשלום עבור ${productLabel} התקבל.\n\nהשלב הבא: מלאו את שאלון הקליטה:\n${intakeUrl}\n\nהרכישה כוללת גם את ספר TopFit Running. הורידו אותו כאן:\n${bookUrl}\n\nצוות TopFit Running` : `Hi ${customerName || "there"},\n\nYour payment for ${productLabel} has been received.\n\nNext step: complete your intake:\n${intakeUrl}\n\nYour purchase also includes Willem's TopFit Running Book. Download the PDF here:\n${bookUrl}\n\nKeep this email so you can find the download link later.\n\nTeam TopFit Running`,
+            ? `Hi ${customerName || "daar"},\n\nJe betaling voor ${productLabel} is ontvangen.\n\n${nextStepText.nl}\n\nJouw aankoop bevat ook het TopFit Running Boek van Willem. Download de pdf hier:\n${bookUrl}\n\nBewaar deze e-mail, zodat je de downloadlink later terug kunt vinden.\n\nTeam TopFit Running`
+            : locale === "he" ? `שלום ${customerName || ""},\n\nהתשלום עבור ${productLabel} התקבל.\n\n${nextStepText.he}\n\nהרכישה כוללת גם את ספר TopFit Running. הורידו אותו כאן:\n${bookUrl}\n\nצוות TopFit Running` : `Hi ${customerName || "there"},\n\nYour payment for ${productLabel} has been received.\n\n${nextStepText.en}\n\nYour purchase also includes Willem's TopFit Running Book. Download the PDF here:\n${bookUrl}\n\nKeep this email so you can find the download link later.\n\nTeam TopFit Running`,
         tags: ["stripe-payment", productSlug, locale, "customer"],
       })
     : { ok: false as const, skipped: true as const, error: "No customer email available" };

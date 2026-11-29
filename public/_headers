@@ -1,0 +1,11 @@
+/nl/preview/*
+  X-Robots-Tag: noindex, nofollow, noarchive
+
+/en/preview/*
+  X-Robots-Tag: noindex, nofollow, noarchive
+
+/he/preview/*
+  X-Robots-Tag: noindex, nofollow, noarchive
+
+/downloads/TopFit-Running-Boek-preview.pdf
+  X-Robots-Tag: noindex
