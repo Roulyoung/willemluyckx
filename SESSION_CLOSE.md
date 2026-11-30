@@ -30,7 +30,7 @@ Date: 2026-08-28
 
 1. ☐ **Pushen** naar GitHub: `git push origin main` (code is al live; dit is alleen backup/sync).
 2. ☐ **Testaankoop €1** (`/nl/stripe-test-1-eur`): controleer dat de link "Download het boek" in de mail én op de bedankpagina het volledige boek opent. (Positief pad van de boek-gate is nog niet getest.)
-3. ☐ **Gratis hoofdstukken testen**: eigen e-mailadres invullen op de homepage → komt de mail met pdf aan? Staat er een rij in tab `Leads`?
+3. ☑ **Gratis hoofdstukken getest** (2026-11-30): mail komt aan, maar belandde in Hotmail-spam. SPF aangepast naar `v=spf1 include:_spf.mx.cloudflare.net include:spf.brevo.com ~all` (geverifieerd). ☐ Opnieuw testen met Hotmail; ☐ optioneel mailtekst "veiliger" maken (meer tekst, footer-regel "je krijgt deze mail omdat…", afzendernaam "Willem Luijckx – TopFit Running") in `functions/api/book-preview.ts`.
 4. ☐ **Loopanalyse-checkout** één keer visueel doorlopen op de live site (Stripe-venster laadt; €100 klopt). Een live sessie wordt al correct aangemaakt.
 5. ☐ **VWS-artikel**: link sturen naar klant/Willem; thema's in het artikel zijn een voorstel, laten bevestigen. Zodra datum bekend → datum invullen en naar de blog verplaatsen (dan noindex eraf).
 6. ☐ **AI-chatassistent** (plan: `AI_AGENT_PLAN.md`). Besluit: via **eigen Anthropic-account** met een workspace "TopFit Running" + eigen sleutel + bestedingslimiet; klant betaalt vast bedrag per maand. Model: Claude Haiku 5.5 (~€0,005 per gesprek). Nodig vóór bouwen:
