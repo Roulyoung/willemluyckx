@@ -4,6 +4,52 @@
 
 Date: 2026-08-28
 
+## Session Update - 2026-11-30 - Loopanalyse, lead magnet, over-willem, VWS-preview (OPEN PUNTEN HIERONDER)
+
+### Status in één oogopslag
+
+| Wat | Status |
+|---|---|
+| Code gecommit | ✅ `71676f5` + `ca46f5e` op `main` (+ deze notitie) |
+| Gepusht naar GitHub (`origin/main`) | ❌ **Nog niet**: lokaal staat `main` 2+ commits voor |
+| Gedeployed naar Cloudflare Pages | ✅ `https://c7406c7f.willemluyckx.pages.dev` = topfitrunning.com |
+| ShopProducts rij 9 `loopanalyse` (€100, active TRUE) | ✅ live in de Sheet |
+| Rollback-punt | `283c578` (laatste stand vóór deze sessie) |
+
+### Wat er live staat
+
+1. Looptechniek-pagina: nieuwe foto (`src/assets/technique-runner-side.jpg`), mojibake "efficiënte" hersteld.
+2. Over-willem: woordbreuk "afstands/lopen" opgelost; kerncijfers 2×2; lijstjes met vinkjes; expertise als chips; losse nav weg.
+3. Voorbeeldschema-teaser (`src/components/ExamplePlanTeaser.tsx`) op home, aanbod, schema-pagina en schema-checkout; voorbeeldschema-pagina heeft €19-knop.
+4. Nieuw aanbod **Loopanalyse op video, €100** (`/nl/aanbod/loopanalyse`, checkout `/nl/aanbod/loopanalyse/afrekenen`). Klant stuurt 1 min video voren + 1 min opzij via WhatsApp of mail; Willem stuurt een **persoonlijke video** terug. Webhook-mail geeft video-instructies i.p.v. intake.
+5. Volledig boek-pdf alleen nog met betaalde Stripe-sessie (`functions/downloads/[[path]].ts`). Zonder geldige `session_id` → 403-pagina.
+6. Lead magnet: gratis preview (pagina 1–14) `public/downloads/TopFit-Running-Boek-preview.pdf`, formulier `BookPreviewSignup` op home, blog en over-willem → `/api/book-preview` → Brevo-mail + tab `Leads` (+ `Newsletter` bij opt-in). Privacyverklaring aangevuld.
+7. Preview-artikel lezing **Ministerie van VWS**: `https://topfitrunning.com/nl/preview/lezing-ministerie-vws`. Noindex (meta + `X-Robots-Tag` via `public/_headers`), nergens gelinkt.
+
+### ☐ Nog te doen / te checken (in deze volgorde)
+
+1. ☐ **Pushen** naar GitHub: `git push origin main` (code is al live; dit is alleen backup/sync).
+2. ☐ **Testaankoop €1** (`/nl/stripe-test-1-eur`): controleer dat de link "Download het boek" in de mail én op de bedankpagina het volledige boek opent. (Positief pad van de boek-gate is nog niet getest.)
+3. ☐ **Gratis hoofdstukken testen**: eigen e-mailadres invullen op de homepage → komt de mail met pdf aan? Staat er een rij in tab `Leads`?
+4. ☐ **Loopanalyse-checkout** één keer visueel doorlopen op de live site (Stripe-venster laadt; €100 klopt). Een live sessie wordt al correct aangemaakt.
+5. ☐ **VWS-artikel**: link sturen naar klant/Willem; thema's in het artikel zijn een voorstel, laten bevestigen. Zodra datum bekend → datum invullen en naar de blog verplaatsen (dan noindex eraf).
+6. ☐ **AI-chatassistent** (plan: `AI_AGENT_PLAN.md`). Besluit: via **eigen Anthropic-account** met een workspace "TopFit Running" + eigen sleutel + bestedingslimiet; klant betaalt vast bedrag per maand. Model: Claude Haiku 5.5 (~€0,005 per gesprek). Nodig vóór bouwen:
+   - workspace + API-sleutel + limiet aanmaken in console.anthropic.com
+   - sleutel zelf zetten: `npx wrangler pages secret put ANTHROPIC_API_KEY --project-name willemluyckx` (niet in chat plakken)
+   - daarna: `/api/chat` + `ChatWidget` bouwen, context uit `proposition.ts`, tool `save_lead` → tab `Leads`, privacyregel toevoegen.
+7. ☐ Opruimen (optioneel): `.wrangler/` in `.gitignore` zetten; los bestand `CON` (gereserveerde Windows-naam, waarschijnlijk per ongeluk) verwijderen; `TopFit Running Boek.pdf` en `oudere loopster looptechniek.png` in de root zijn bronbestanden en hoeven niet in git.
+
+### Rollback
+
+- Hele sessie: in Cloudflare Pages-dashboard terug naar de deploy van vóór 2026-11-30, of `git checkout 283c578 && npm run build && npx wrangler pages deploy dist --project-name willemluyckx --branch main`.
+- Alleen loopanalyse uitzetten: ShopProducts rij 9 → `active=FALSE`.
+- Alleen boek-gate weghalen: `functions/downloads/[[path]].ts` verwijderen en deployen.
+
+### Verificatie gedaan
+
+- `npm run lint` 0 errors; `tsc` alleen 2 bestaande fouten (ongewijzigd); `npm run build` OK.
+- Live: boek zonder betaling 403, preview-pdf 200, preview-pagina heeft `x-robots-tag: noindex`, loopanalyse-checkout maakt live Stripe-sessie aan.
+
 ## Session Update - 2026-11-04 - About-page styling refresh
 
 ### Final outcome
