@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Navigate, useLocation, useParams } from "react-router-dom";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { ChatLauncher } from "@/components/chat/ChatLauncher";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { isLocale, isRtlLocale, normalizeLocale, type Locale } from "@/lib/i18n";
 import { topFitSiteConfig } from "@/lib/siteConfig";
@@ -157,6 +158,7 @@ const LocalePage = () => {
         )}
       </main>
       <SiteFooter locale={locale} content={content} />
+      <ChatLauncher locale={locale} />
     </div>
   );
 };

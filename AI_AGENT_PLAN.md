@@ -1,6 +1,6 @@
 # Plan: AI-assistent op topfitrunning.com
 
-Status: voorstel (2026-11-27), nog niet gebouwd.
+Status: gebouwd 2026-11-30 (`functions/api/chat.ts`, `src/components/chat/`), model `claude-haiku-5-5`, effort low. Knop zichtbaar alleen bij `CHAT_ENABLED="true"` + secret `ANTHROPIC_API_KEY`. API werkt zodra de secret er is, tenzij `CHAT_ENABLED="false"`. Rate limit is best effort (in-memory per isolate, 40/uur per IP); de harde grens is de maandlimiet in de Anthropic-workspace "TopFit Running".
 
 ## Wat hij doet
 
