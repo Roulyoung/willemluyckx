@@ -11,7 +11,7 @@ Date: 2026-08-28
 | Wat | Status |
 |---|---|
 | Code gecommit | ✅ `71676f5` + `ca46f5e` op `main` (+ deze notitie) |
-| Gepusht naar GitHub (`origin/main`) | ❌ **Nog niet**: lokaal staat `main` 2+ commits voor |
+| Gepusht naar GitHub (`origin/main`) | ✅ gepusht 2026-11-30 (t/m `1321c0e`) |
 | Gedeployed naar Cloudflare Pages | ✅ `https://c7406c7f.willemluyckx.pages.dev` = topfitrunning.com |
 | ShopProducts rij 9 `loopanalyse` (€100, active TRUE) | ✅ live in de Sheet |
 | Rollback-punt | `283c578` (laatste stand vóór deze sessie) |
@@ -28,9 +28,9 @@ Date: 2026-08-28
 
 ### ☐ Nog te doen / te checken (in deze volgorde)
 
-1. ☐ **Pushen** naar GitHub: `git push origin main` (code is al live; dit is alleen backup/sync).
-2. ☐ **Testaankoop €1** (`/nl/stripe-test-1-eur`): controleer dat de link "Download het boek" in de mail én op de bedankpagina het volledige boek opent. (Positief pad van de boek-gate is nog niet getest.)
-3. ☑ **Gratis hoofdstukken getest** (2026-11-30): mail komt aan, maar belandde in Hotmail-spam. SPF aangepast naar `v=spf1 include:_spf.mx.cloudflare.net include:spf.brevo.com ~all` (geverifieerd). ☐ Opnieuw testen met Hotmail; ☐ optioneel mailtekst "veiliger" maken (meer tekst, footer-regel "je krijgt deze mail omdat…", afzendernaam "Willem Luijckx – TopFit Running") in `functions/api/book-preview.ts`.
+1. ☑ **Gepusht** (2026-11-30, `283c578..1321c0e`) naar GitHub: `git push origin main` (code is al live; dit is alleen backup/sync).
+2. ☑ **Testaankoop €1 gedaan** (2026-11-30): mail kwam goed binnen, downloadlink in de mail gaf het volledige boek. Bedankpagina-knop zit alleen in de pakket-checkout (niet op de €1-pagina) en is niet apart getest. Terugbetaling door gebruiker in Stripe. Oorspronkelijke taak: (`/nl/stripe-test-1-eur`): controleer dat de link "Download het boek" in de mail én op de bedankpagina het volledige boek opent. (Positief pad van de boek-gate is nog niet getest.)
+3. ☑ **Gratis hoofdstukken getest** (2026-11-30): mail komt aan, maar belandde in Hotmail-spam. SPF aangepast naar `v=spf1 include:_spf.mx.cloudflare.net include:spf.brevo.com ~all` (geverifieerd). ☑ Opnieuw getest met Hotmail: komt nu in de inbox. ☑ Mailtekst uitgebreid (commit `aa5eb74`, deploy `c3cb3f1e`): schema €19, loopanalyse €100, Zoom €40, link naar al het aanbod, nieuwsbrief-uitnodiging (alleen zonder opt-in, link naar `/{locale}#nieuwsbrief` in footer) of bevestiging, footer-regel "eenmalige mail omdat…". Afzendernaam ongewijzigd (gedeeld met betaalmails). Rollback: `git revert aa5eb74` + deploy.
 4. ☐ **Loopanalyse-checkout** één keer visueel doorlopen op de live site (Stripe-venster laadt; €100 klopt). Een live sessie wordt al correct aangemaakt.
 5. ☐ **VWS-artikel**: link sturen naar klant/Willem; thema's in het artikel zijn een voorstel, laten bevestigen. Zodra datum bekend → datum invullen en naar de blog verplaatsen (dan noindex eraf).
 6. ☐ **AI-chatassistent** (plan: `AI_AGENT_PLAN.md`). Besluit: via **eigen Anthropic-account** met een workspace "TopFit Running" + eigen sleutel + bestedingslimiet; klant betaalt vast bedrag per maand. Model: Claude Haiku 5.5 (~€0,005 per gesprek). Nodig vóór bouwen:
