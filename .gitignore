@@ -25,3 +25,6 @@ dist-ssr
 worker/secretgogle/service-account.json
 Assets/**/*.zip
 Assets/**/*.wmv
+
+# Local Cloudflare/Wrangler state
+.wrangler/

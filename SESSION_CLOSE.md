@@ -37,7 +37,7 @@ Date: 2026-08-28
    - workspace + API-sleutel + limiet aanmaken in console.anthropic.com
    - sleutel zelf zetten: `npx wrangler pages secret put ANTHROPIC_API_KEY --project-name willemluyckx` (niet in chat plakken)
    - daarna: `/api/chat` + `ChatWidget` bouwen, context uit `proposition.ts`, tool `save_lead` → tab `Leads`, privacyregel toevoegen.
-7. ☐ Opruimen (optioneel): `.wrangler/` in `.gitignore` zetten; los bestand `CON` (gereserveerde Windows-naam, waarschijnlijk per ongeluk) verwijderen; `TopFit Running Boek.pdf` en `oudere loopster looptechniek.png` in de root zijn bronbestanden en hoeven niet in git.
+7. ☑ Opgeruimd (2026-12-01): `.wrangler/` staat in `.gitignore`, `CON` (oude terminal-capture) verwijderd. Bronbestanden blijven bewust untracked. Oorspronkelijk: `.wrangler/` in `.gitignore` zetten; los bestand `CON` (gereserveerde Windows-naam, waarschijnlijk per ongeluk) verwijderen; `TopFit Running Boek.pdf` en `oudere loopster looptechniek.png` in de root zijn bronbestanden en hoeven niet in git.
 
 ### Rollback
 
