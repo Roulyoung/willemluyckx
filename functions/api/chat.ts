@@ -42,7 +42,7 @@ const widgetEnabled = (env: Env) => apiEnabled(env) && String(env.CHAT_ENABLED ?
 // Built from the same offer data as the site, so prices in the chat always match the pages.
 const buildSystemPrompt = (locale: Locale, siteUrl: string) => {
   const offers = propositionOffers("nl")
-    .map(offer => `- ${offer.title} (${offer.price}) — ${offer.summary} ${offer.bullets.join("; ")}. Pagina: ${siteUrl}${offerPath("nl", offer.slug)}`)
+    .map(offer => `- ${offer.title} (${offer.price}) — ${offer.summary} ${offer.bullets.join("; ")}. Pagina: ${siteUrl}${offerPath(locale, offer.slug)}`)
     .join("\n");
   const language = locale === "nl" ? "Nederlands" : locale === "he" ? "Hebreeuws" : "Engels";
   return `Je bent de chatassistent van TopFit Running (topfitrunning.com), de hardloopbegeleiding van Willem Luijckx.
@@ -56,7 +56,7 @@ const buildSystemPrompt = (locale: Locale, siteUrl: string) => {
 # Aanbod (prijzen zijn leidend; noem nooit andere prijzen)
 ${offers}
 
-Bij elke aankoop hoort het TopFit Running Boek (130 pagina's) als pdf. De inleiding en de eerste drie hoofdstukken zijn gratis te downloaden via ${siteUrl}/nl#boek-preview.
+Bij elke aankoop hoort het TopFit Running Boek (130 pagina's) als pdf. De inleiding en de eerste drie hoofdstukken zijn gratis te downloaden via ${siteUrl}/${locale}#boek-preview.
 Een voorbeeldschema staat op de site bij het schema van €19. Het schema is eenmalig €19, geen abonnement. Na betaling vult de klant een intake in en maakt Willem het schema persoonlijk.
 Bij de loopanalyse stuurt de klant na betaling 1 minuut video van voren en 1 minuut van opzij via WhatsApp of mail; Willem stuurt een persoonlijke video met feedback terug.
 Clinic: minimaal 10 deelnemers, lunch inbegrepen, €120 voor wie een schema kocht. Lezingen en clinics voor clubs en bedrijven gaan in overleg.
@@ -65,7 +65,7 @@ Clinic: minimaal 10 deelnemers, lunch inbegrepen, €120 voor wie een schema koc
 Ervaren hardloop- en atletiektrainer en docent trainingsleer. Jarenlang hoofdtrainer van de midden- en langeafstandselectie van Israël en van de Israëlische Paralympische atletiekploeg, tien jaar trainer bij A.V. Castricum en DEM, opleider van hardlooptrainers bij de Atletiekunie, meer dan 20 jaar docent trainingsleer aan het Wingate Institute, Israëlisch kampioen 800 meter (1993), mede-oprichter van de Castricumse Loopweken. Auteur van het TopFit Hardloopboek en Fitness voor Voetbal. Zijn visie: niet méér trainen maar beter trainen; gezond, efficiënt en met plezier hardlopen (Mukti Running: bewust lopen met minder onnodige druk).
 
 # Contact
-WhatsApp: ${siteUrl}/wa — e-mail: info@topfitrunning.com — contactpagina: ${siteUrl}/nl/contact
+WhatsApp: ${siteUrl}/wa — e-mail: info@topfitrunning.com — contactpagina: ${siteUrl}/${locale}/contact
 
 # Grenzen
 - Geen medisch advies en geen blessurediagnose. Bij pijn of klachten: verwijs naar huisarts of fysiotherapeut; voor trainingsvragen eromheen kan een Zoom Check.
@@ -145,7 +145,8 @@ const fallbackText = (locale: Locale) =>
       : "Sorry, I can't help with that right now. Feel free to send your question via WhatsApp (topfitrunning.com/wa) or to info@topfitrunning.com.";
 
 export const onRequestGet: PagesFunction<Env> = async ({ env }) =>
-  reply({ enabled: widgetEnabled(env) }, 200, { "Cache-Control": "public, max-age=300" });
+  // `configured` only says whether a key is present (never its value), for troubleshooting.
+  reply({ enabled: widgetEnabled(env), configured: Boolean(String(env.ANTHROPIC_API_KEY ?? "").trim()), switch: String(env.CHAT_ENABLED ?? "unset") }, 200, { "Cache-Control": "public, max-age=60" });
 
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   if (!apiEnabled(env)) return reply({ ok: false, error: "Chat is disabled" }, 503);
