@@ -4,9 +4,40 @@
 
 Date: 2026-08-28
 
-## Session Update - 2026-12-02 - ChatInfo, levertijden, no-show, afmelden
+## Session Update - 2026-12-02 - ChatInfo, levertijden, no-show, afmelden, Hebreeuws (SESSIE GESLOTEN)
 
-Rollback point: `6816ed2` (state before this update).
+### Status in één oogopslag
+
+| Wat | Status |
+|---|---|
+| Commits op `main`, gepusht | `22f974a` (chat/ChatInfo/levertijden/no-show/afmelden), `df62d82` (Hebreeuws clinic/lezing) + deze notitie |
+| Live deploy | `https://be644c12.willemluyckx.pages.dev` = topfitrunning.com |
+| Rollback-punt | `6816ed2` (stand vóór 2026-12-02). Alleen Hebreeuws terugdraaien: `git revert df62d82` |
+| Sheet-wijzigingen | Nieuwe tab `ChatInfo` (A1:E4: kop + 3 VOORBEELD-rijen, actief=nee; datumvalidatie C:D, keuzelijst ja/nee E). Terugdraaien: tab verwijderen; chat werkt dan gewoon zonder extra info. Testrij afmeldtest@example.com in `Newsletter` weer verwijderd. |
+| Build / check | `npm run build` ok, `wrangler pages functions build` ok, live getest (chat levertijd, inactieve voorbeelden genegeerd, afmelden) |
+
+### Documenten (Claude Docs, privé van de gebruiker)
+
+- Update voor Willem (verstuurd): https://claude.ai/artifact/NWECgGnrMyYuw4dZiL3mqh — nieuw op de site, uitleg ChatInfo, takenlijst Willem, en sectie "Hebreeuwse teksten nalopen" (16 /he-links + invultabel) voor Willems vrouw (Israëlisch).
+- Verwerkersovereenkomst Willem ↔ webbeheerder: https://claude.ai/artifact/3pqV5kWEx4KKjR59QXD1mT — naam/adres/KvK verwerker nog invullen (opmerking in doc), dan tekenen.
+
+### Open punten (volgende sessie)
+
+1. **Hebreeuwse correcties verwerken** zodra Willems vrouw de tabel in de update invult of via WhatsApp stuurt.
+2. **Chat-lead opnieuw testen** met voor- én achternaam; controleren dat de volledige naam in `Leads` en in de mail staat.
+3. **Verwerkersovereenkomst** afmaken (gegevens verwerker) en laten tekenen.
+4. **Prijs voor de chat** aan Willem: nog geen bedrag gekozen. Kosten Haiku 5.5 ca. €0,005 per gesprek (~€5 per 1.000 gesprekken/maand); daarna toevoegen aan de update.
+5. **ChatInfo**: Willem vult echte rijen en zet ze op `ja`; voorbeeldrijen aanpassen/verwijderen.
+6. Ongetest: downloadknop bedankpagina bij gewone pakketcheckout (zelfde code als maillink, die werkt).
+7. AVG buiten de site (zie `LEGAL_COMPLIANCE_READINESS.md`): verwerkingsregister incl. Anthropic, DPA's accepteren bij Google/Brevo/Stripe/Anthropic, Sheet-toegang beperken + 2FA, datalek- en rechtenprocedure.
+8. Bekend, geaccepteerd: review-autosave dubbele rijen in `ReviewRounds`/`ReviewItems`.
+
+### Hebreeuws-audit 2026-12-02
+
+Alle pagina's, aanbod, intake, checkout, blog (4), testimonials, juridische pagina's, chat, afmeldpagina en klantmails hebben Hebreeuws. Sheet-kolommen `*_he` zijn gevuld (Latijnse waarden zijn namen). Enige gat (clinic/lezing-detailblokken in `OfferPages.tsx`) gevuld in `df62d82`. Bewust NL/EN: interne Stripe-mail aan Willem, VWS-preview. Nog niet door moedertaalspreker gelezen.
+
+### Details van de wijzigingen
+
 
 - Chat: vraagt nu voor- en achternaam (test 2026-12-01 bewaarde alleen voornaam). Levertijden en verzetregels staan in de systeemprompt.
 - `ChatInfo`-tab in de Sheet (onderwerp | info | geldig_vanaf | geldig_tot | actief). `functions/api/chat.ts` leest A2:E200, filtert server-side op actief en datum (Europe/Amsterdam), cache 5 min per isolate, fout = geen extra info. Drie VOORBEELD-rijen staan op `actief = nee` en worden genegeerd (live getest). Willem zet een rij op `ja` om hem te gebruiken.
