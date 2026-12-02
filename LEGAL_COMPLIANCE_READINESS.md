@@ -34,7 +34,7 @@ This checklist records what is implemented in the website and what still require
 ## AVG operations outside the website
 
 - Maintain a processing register for contact, intake/coaching, payments, newsletter and website security.
-- Sign/check data-processing terms with Google, Brevo and any provider acting as processor. Record Stripe's role per processing activity; Stripe may act independently for some payment/fraud purposes.
+- Sign/check data-processing terms with Google, Brevo, Anthropic and any provider acting as processor. Draft processor agreement Willem <-> webbeheerder written 2026-12-02 (to sign). Record Stripe's role per processing activity; Stripe may act independently for some payment/fraud purposes.
 - Check international-transfer mechanisms and current subprocessor lists for Cloudflare, Google, Brevo and Stripe.
 - Restrict access to the Google Sheet containing injury information, enable MFA, review sharing links and remove access promptly when no longer needed.
 - Apply the published retention schedule in practice with a recurring deletion process. A privacy statement alone does not delete data.
@@ -42,7 +42,7 @@ This checklist records what is implemented in the website and what still require
 - Create a procedure for access, correction, deletion, restriction, portability, objection and consent withdrawal requests; keep a request log.
 - Review whether a DPIA is required. Health data receives extra protection; scale, systematic monitoring, vulnerable people and new technology affect the assessment.
 - Do not use health/intake data for marketing, testimonials or another purpose without a separate valid basis.
-- Add a working unsubscribe link to every newsletter before campaigns are sent, and maintain a suppression list.
+- Add a working unsubscribe link to every newsletter before campaigns are sent, and maintain a suppression list. DONE 2026-12-02: `/nl/afmelden?email=...` marks rows `unsubscribed` in the Newsletter tab; put the link in every mailing.
 
 ## Consumer operations outside the website
 

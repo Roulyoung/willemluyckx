@@ -4,6 +4,17 @@
 
 Date: 2026-08-28
 
+## Session Update - 2026-12-02 - ChatInfo, levertijden, no-show, afmelden
+
+Rollback point: `6816ed2` (state before this update).
+
+- Chat: vraagt nu voor- en achternaam (test 2026-12-01 bewaarde alleen voornaam). Levertijden en verzetregels staan in de systeemprompt.
+- `ChatInfo`-tab in de Sheet (onderwerp | info | geldig_vanaf | geldig_tot | actief). `functions/api/chat.ts` leest A2:E200, filtert server-side op actief en datum (Europe/Amsterdam), cache 5 min per isolate, fout = geen extra info. Drie VOORBEELD-rijen staan op `actief = nee` en worden genegeerd (live getest). Willem zet een rij op `ja` om hem te gebruiken.
+- Levertijden: schema en loopanalyse "binnen 3 werkdagen, meestal sneller" op aanbodkaarten (`src/lib/proposition.ts`) en in voorwaarden art. 3 (was 30 dagen). Zoom-kaart: "Gratis verzetten tot 24 uur vooraf".
+- No-show-regels (Zoom Check + fysieke training) in voorwaarden art. 6, NL/EN/HE: gratis verzetten tot 24 u; binnen 24 u eenmaal gratis; no-show eerste keer nieuwe afspraak, daarna vervalt; Willem zegt af = keuze nieuwe afspraak of geld terug. Voorwaarden-datum: 2 december 2026.
+- Afmelden: pagina `/nl/afmelden`, `/en/unsubscribe`, `/he/unsubscribe` + `functions/api/newsletter-unsubscribe.ts`. Zet status van alle rijen van dat adres in `Newsletter` op `unsubscribed` en voegt een suppressierij toe (source `unsubscribe-page`). Live getest met example.com-adres; testrij verwijderd. Link voor elke mailing: `https://topfitrunning.com/nl/afmelden?email={{ contact.EMAIL }}` (Brevo). Bij export per adres de laatste rij aanhouden.
+- Verwerkersovereenkomst (Willem = verantwoordelijke, webbeheerder = verwerker; subverwerkers Cloudflare, Google, Brevo, Stripe, Anthropic) als Claude-doc opgesteld; naam/KvK verwerker nog invullen en laten tekenen.
+
 ## Session Update - 2026-11-30 - Loopanalyse, lead magnet, over-willem, VWS-preview (OPEN PUNTEN HIERONDER)
 
 ### Status in één oogopslag

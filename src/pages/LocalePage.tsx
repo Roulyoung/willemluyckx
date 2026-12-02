@@ -44,6 +44,8 @@ const pageTitleMap: Record<string, string> = {
   cookies: "Cookies",
   "overeenkomst-ontbinden": "Overeenkomst ontbinden",
   withdraw: "Withdraw from contract",
+  afmelden: "Afmelden nieuwsbrief",
+  unsubscribe: "Unsubscribe",
   "stripe-test-1-eur": "Stripe live test",
 };
 

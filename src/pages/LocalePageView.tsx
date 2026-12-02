@@ -19,6 +19,7 @@ import { OfferCards, OfferDetailPage, OffersPage, PropositionIntro } from "./Off
 import { CookiePage, HebrewCookiePage, HebrewWithdrawalPage, PrivacyPage, TermsPage, WithdrawalPage } from "./LegalPages";
 import { TestimonialsSection } from "@/components/TestimonialsSection";
 import StripeTestPage from "@/pages/StripeTestPage";
+import { UnsubscribePage } from "@/pages/UnsubscribePage";
 
 export const LocalePageView = ({ locale, section, slug, content, loaded }: {
   locale: Locale; section: string; slug?: string; content: LocaleContent; loaded: boolean;
@@ -42,6 +43,7 @@ export const LocalePageView = ({ locale, section, slug, content, loaded }: {
   if (section === "algemene-voorwaarden" || section === "terms") return <TermsPage locale={locale} />;
   if (section === "cookies") return locale === "he" ? <HebrewCookiePage /> : <CookiePage locale={locale} />;
   if (section === "overeenkomst-ontbinden" || section === "withdraw") return locale === "he" ? <HebrewWithdrawalPage /> : <WithdrawalPage locale={locale} />;
+  if (section === "afmelden" || section === "unsubscribe") return <UnsubscribePage locale={locale} />;
   if (section === "hardloopkalender" || section === "running-calendar") return <HardloopCalendarPage locale={locale} content={content} highlight={highlight} loaded={loaded} />;
   if (section === "preview") return <PreviewArticlePage locale={locale} slug={slug} />;
   if (section === "voorbeeldschema" || section === "example-plan") return <ExampleTrainingPlanPage locale={locale} />;

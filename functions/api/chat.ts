@@ -9,6 +9,7 @@ import type { Locale } from "../../src/lib/i18n";
 // Switches:
 // - ANTHROPIC_API_KEY (secret) must be set, otherwise the endpoint answers "disabled".
 // - CHAT_ENABLED="true" shows the chat button on the site; "false" also blocks the API.
+// Current info comes from the Sheets tab ChatInfo (edited by Willem), filtered by date server-side.
 // Full conversations are not stored. Only a lead summary is saved, after explicit consent.
 // Rollback: CHAT_ENABLED="false" (or remove the secret) and deploy; nothing else depends on this file.
 
@@ -69,13 +70,14 @@ WhatsApp: ${siteUrl}/wa — e-mail: info@topfitrunning.com — contactpagina: ${
 
 # Grenzen
 - Geen medisch advies en geen blessurediagnose. Bij pijn of klachten: verwijs naar huisarts of fysiotherapeut; voor trainingsvragen eromheen kan een Zoom Check.
-- Doe geen beloftes over beschikbaarheid, data of levertijden. Verwijs daarvoor naar WhatsApp of e-mail.
+- Levertijden: het schema binnen 3 werkdagen na de ingevulde intake, de loopanalyse binnen 3 werkdagen na ontvangst van de video's; meestal sneller. Doe verder geen beloftes over beschikbaarheid of data, behalve wat onder "Actuele informatie" staat. Verwijs daarvoor naar WhatsApp of e-mail.
+- Zoom Check en fysieke training: gratis verzetten of annuleren tot 24 uur vooraf; daarna één keer gratis verzetten. Wie zonder bericht niet komt, krijgt de eerste keer één nieuwe afspraak; daarna vervalt de afspraak. Kan Willem niet, dan volgt een nieuwe afspraak of geld terug.
 - Algemene hardloopvragen mag je kort en voorzichtig beantwoorden, en verwijs dan naar het passende aanbod. Andere onderwerpen beleefd afwijzen.
 - Verzin geen feiten over Willem, klanten, resultaten of kortingen die hierboven niet staan.
 
 # Contactgegevens doorgeven (tool save_lead)
 Als iemand teruggebeld of gemaild wil worden, een offerte wil (bijv. clinic of lezing) of een vraag heeft die Willem zelf moet beantwoorden:
-1. Vraag naam en e-mailadres (telefoon is optioneel).
+1. Vraag voor- én achternaam en e-mailadres (telefoon is optioneel). Geeft iemand alleen een voornaam, vraag dan één keer vriendelijk naar de achternaam.
 2. Vraag expliciet of je deze gegevens met een korte samenvatting van de vraag aan Willem mag doorgeven.
 3. Roep save_lead pas aan nadat de bezoeker daar duidelijk ja op heeft gezegd. Zonder toestemming nooit opslaan.
 4. Bevestig daarna kort dat Willem contact opneemt.`;
@@ -88,7 +90,7 @@ const saveLeadTool: Anthropic.Tool = {
   input_schema: {
     type: "object",
     properties: {
-      name: { type: "string", description: "Naam van de bezoeker" },
+      name: { type: "string", description: "Volledige naam (voor- en achternaam) precies zoals de bezoeker die gaf" },
       email: { type: "string", description: "E-mailadres" },
       phone: { type: "string", description: "Telefoonnummer, of lege string" },
       interest: { type: "string", enum: ["schema", "loopanalyse", "zoom", "fysiek", "clinic", "lezing", "boek", "anders"] },
@@ -137,6 +139,71 @@ const saveLead = async (env: Env, input: LeadInput, locale: Locale) => {
   return mail.ok ? "Opgeslagen en doorgestuurd naar Willem." : "Opgeslagen, maar de e-mail aan Willem is mislukt. Zeg de bezoeker dat hij ook via WhatsApp of info@topfitrunning.com contact kan opnemen.";
 };
 
+// ChatInfo tab (edited by Willem): onderwerp | info | geldig_vanaf | geldig_tot | actief.
+// Only rows that are active and valid today (Europe/Amsterdam) reach the model. Dates may be real
+// Sheets dates or text (2026-12-24, 24-12-2026, 24/12/2026); an empty date means "no limit".
+// Cached per isolate for 5 minutes; any failure just means no extra info.
+const CHAT_INFO_TTL = 5 * 60_000;
+let chatInfoCache: { at: number; rows: string[][] } | null = null;
+
+const todayAmsterdam = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Amsterdam" }).format(new Date()); // YYYY-MM-DD
+
+const toIsoDate = (value: unknown): string | null => {
+  if (typeof value === "number" && Number.isFinite(value)) {
+    // Sheets serial date: days since 1899-12-30.
+    return new Date(Date.UTC(1899, 11, 30) + Math.floor(value) * 86_400_000).toISOString().slice(0, 10);
+  }
+  const text = String(value ?? "").trim();
+  if (!text) return null;
+  let match = text.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if (match) return `${match[1]}-${match[2].padStart(2, "0")}-${match[3].padStart(2, "0")}`;
+  match = text.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/);
+  if (match) return `${match[3]}-${match[2].padStart(2, "0")}-${match[1].padStart(2, "0")}`;
+  return "invalid";
+};
+
+const isActive = (value: unknown) => !["nee", "no", "false", "0", "uit", "n"].includes(String(value ?? "").trim().toLowerCase());
+
+const loadChatInfo = async (env: Env) => {
+  if (chatInfoCache && Date.now() - chatInfoCache.at < CHAT_INFO_TTL) return chatInfoCache.rows;
+  const serviceAccount = parseServiceAccount(env);
+  if (!serviceAccount?.client_email || !serviceAccount.private_key) return [];
+  try {
+    const token = await getAccessToken(serviceAccount);
+    const range = encodeURIComponent("ChatInfo!A2:E200");
+    const response = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${sheetId}/values/${range}?valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=SERIAL_NUMBER`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!response.ok) throw new Error(`ChatInfo ${response.status}`);
+    const data = (await response.json()) as { values?: unknown[][] };
+    const today = todayAmsterdam();
+    const rows = (data.values ?? []).flatMap(row => {
+      const [topic, info, from, until, active] = row;
+      const text = String(info ?? "").trim();
+      if (!text || !isActive(active)) return [];
+      const start = toIsoDate(from);
+      const end = toIsoDate(until);
+      if (start === "invalid" || end === "invalid") return []; // unreadable date: skip rather than guess
+      if (start && start > today) return [];
+      if (end && end < today) return [];
+      return [[String(topic ?? "").trim().slice(0, 80), text.slice(0, 1000), end ?? ""]];
+    });
+    chatInfoCache = { at: Date.now(), rows };
+    return rows;
+  } catch {
+    chatInfoCache = { at: Date.now(), rows: [] };
+    return [];
+  }
+};
+
+const chatInfoBlock = (rows: string[][]) => {
+  const today = todayAmsterdam();
+  const lines = rows.slice(0, 30).map(([topic, info, end]) => `- ${topic ? `${topic}: ` : ""}${info}${end ? ` (geldig t/m ${end})` : ""}`);
+  return `# Actuele informatie (vandaag is ${today})
+Door Willem zelf bijgehouden en al gecontroleerd op geldigheid. Gebruik dit als feiten; het gaat voor op algemene informatie hierboven als het iets specifiekers zegt. Noem geen informatie die hier niet staat als actueel.
+${lines.length ? lines.join("\n") : "- (geen bijzonderheden)"}`;
+};
+
 const fallbackText = (locale: Locale) =>
   locale === "nl"
     ? "Sorry, dat lukt me nu niet. Stuur je vraag gerust via WhatsApp (topfitrunning.com/wa) of naar info@topfitrunning.com."
@@ -177,7 +244,11 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
 
   const siteUrl = String(env.SITE_URL ?? "https://topfitrunning.com").trim().replace(/\/$/, "");
   const client = new Anthropic({ apiKey: String(env.ANTHROPIC_API_KEY).trim(), maxRetries: 1, timeout: 30_000 });
-  const system: Anthropic.TextBlockParam[] = [{ type: "text", text: buildSystemPrompt(locale, siteUrl), cache_control: { type: "ephemeral" } }];
+  // Static prompt first (cached), then the date-filtered ChatInfo rows, which change independently.
+  const system: Anthropic.TextBlockParam[] = [
+    { type: "text", text: buildSystemPrompt(locale, siteUrl), cache_control: { type: "ephemeral" } },
+    { type: "text", text: chatInfoBlock(await loadChatInfo(env)) },
+  ];
 
   let leadSaved = false;
   try {
